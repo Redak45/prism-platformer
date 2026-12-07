@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#070816" />
+  <meta name="description" content="PRISM — un jeu de plateforme 2D néon, jouable dans le navigateur." />
+  <title>PRISM — Néon Platformer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233ef6ff'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='24' height='24' rx='7' fill='url(%23g)'/%3E%3Crect x='17' y='12' width='4' height='7' rx='2' fill='%23070816'/%3E%3Crect x='23' y='12' width='3' height='7' rx='1.5' fill='%23070816'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game" aria-label="Zone de jeu"></canvas>
+
+  <!-- ===== HUD ===== -->
+  <header id="hud" class="hidden">
+    <div class="hud-pill hud-level">
+      <span class="badge" id="hud-level">1</span>
+      <span id="hud-name">Premiers pas</span>
+    </div>
+    <div class="hud-pill hud-stats">
+      <span class="stat"><svg viewBox="0 0 24 24" class="ico gem"><path d="M12 2 21 12 12 22 3 12Z"/></svg><b id="hud-gems">0/0</b></span>
+      <span class="sep"></span>
+      <span class="stat"><svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><b id="hud-time" class="mono">00:00.00</b></span>
+      <span class="sep"></span>
+      <span class="stat"><svg viewBox="0 0 24 24" class="ico"><path d="M12 2a8 8 0 0 0-5 14.2V20h3v-2h4v2h3v-3.8A8 8 0 0 0 12 2Zm-3 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm6 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg><b id="hud-deaths">0</b></span>
+    </div>
+    <div class="hud-actions">
+      <button class="icon-btn" id="btn-music" title="Musique (N)" aria-label="Musique"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+      <button class="icon-btn" id="btn-sfx" title="Effets sonores (M)" aria-label="Effets sonores"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
+      <button class="icon-btn" id="btn-pause" title="Pause (Échap)" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    </div>
+  </header>
+
+  <div id="banner" aria-live="polite">
+    <div class="banner-kicker" id="banner-kicker">NIVEAU 1</div>
+    <div class="banner-title" id="banner-title">Premiers pas</div>
+    <div class="banner-sub" id="banner-sub"></div>
+  </div>
+
+  <!-- ===== ÉCRAN TITRE ===== -->
+  <section class="screen active" id="screen-title">
+    <div class="title-wrap">
+      <div class="logo-mark" aria-hidden="true"><span class="eye"></span><span class="eye"></span></div>
+      <h1 class="logo">PRISM</h1>
+      <p class="tagline">Un platformer néon. Saute, rebondis, brille.</p>
+      <div class="menu">
+        <button class="btn primary" data-action="play"><span>Jouer</span><kbd>Entrée</kbd></button>
+        <button class="btn" data-action="levels">Niveaux</button>
+        <button class="btn" data-action="controls">Commandes</button>
+      </div>
+      <p class="foot">Clavier · Manette · Écran tactile</p>
+    </div>
+  </section>
+
+  <!-- ===== SÉLECTION DES NIVEAUX ===== -->
+  <section class="screen" id="screen-levels">
+    <div class="panel wide">
+      <div class="panel-head">
+        <button class="icon-btn back" data-action="back" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg></button>
+        <h2>Niveaux</h2>
+        <div class="total-stars" id="total-stars"></div>
+      </div>
+      <div class="level-grid" id="level-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===== COMMANDES ===== -->
+  <section class="screen" id="screen-controls">
+    <div class="panel">
+      <div class="panel-head">
+        <button class="icon-btn back" data-action="back" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg></button>
+        <h2>Commandes</h2>
+      </div>
+      <ul class="controls">
+        <li><span>Se déplacer</span><span><kbd>←</kbd><kbd>→</kbd> ou <kbd>Q</kbd><kbd>D</kbd></span></li>
+        <li><span>Sauter / double saut</span><span><kbd>Espace</kbd> <kbd>↑</kbd> <kbd>Z</kbd></span></li>
+        <li><span>Saut mural</span><span>Contre un mur, en l'air : sauter</span></li>
+        <li><span>Traverser une plateforme fine</span><span><kbd>↓</kbd> ou <kbd>S</kbd></span></li>
+        <li><span>Recommencer le niveau</span><span><kbd>R</kbd></span></li>
+        <li><span>Pause</span><span><kbd>Échap</kbd> <kbd>P</kbd></span></li>
+        <li><span>Couper sons / musique</span><span><kbd>M</kbd> <kbd>N</kbd></span></li>
+      </ul>
+      <p class="hint">Astuce : maintiens le saut pour aller plus haut, relâche-le tôt pour un petit saut.</p>
+    </div>
+  </section>
+
+  <!-- ===== PAUSE ===== -->
+  <section class="screen" id="screen-pause">
+    <div class="panel narrow">
+      <h2>Pause</h2>
+      <div class="menu">
+        <button class="btn primary" data-action="resume">Reprendre</button>
+        <button class="btn" data-action="restart">Recommencer</button>
+        <button class="btn" data-action="levels">Niveaux</button>
+        <button class="btn ghost" data-action="title">Menu principal</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NIVEAU TERMINÉ ===== -->
+  <section class="screen" id="screen-complete">
+    <div class="panel narrow">
+      <div class="kicker">Niveau terminé</div>
+      <h2 id="complete-name">Premiers pas</h2>
+      <div class="stars" id="complete-stars">
+        <svg viewBox="0 0 24 24" class="star"><path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8Z"/></svg>
+        <svg viewBox="0 0 24 24" class="star"><path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8Z"/></svg>
+        <svg viewBox="0 0 24 24" class="star"><path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8Z"/></svg>
+      </div>
+      <div class="stat-grid">
+        <div><span>Temps</span><b class="mono" id="complete-time">00:00.00</b></div>
+        <div><span>Cristaux</span><b id="complete-gems">0/0</b></div>
+        <div><span>Chutes</span><b id="complete-deaths">0</b></div>
+      </div>
+      <ul class="star-rules" id="star-rules"></ul>
+      <div class="record hidden" id="complete-record">Nouveau record !</div>
+      <div class="menu">
+        <button class="btn primary" data-action="next" id="btn-next"><span>Niveau suivant</span><kbd>Entrée</kbd></button>
+        <button class="btn" data-action="restart">Rejouer</button>
+        <button class="btn ghost" data-action="levels">Niveaux</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FIN DU JEU ===== -->
+  <section class="screen" id="screen-end">
+    <div class="panel narrow center">
+      <div class="logo-mark big" aria-hidden="true"><span class="eye"></span><span class="eye"></span></div>
+      <h2>Bravo !</h2>
+      <p>Tu as terminé tous les niveaux de PRISM.</p>
+      <div class="end-score" id="end-score"></div>
+      <div class="menu">
+        <button class="btn primary" data-action="levels">Améliorer mes scores</button>
+        <button class="btn ghost" data-action="title">Menu principal</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== COMMANDES TACTILES ===== -->
+  <div id="touch" class="hidden" aria-hidden="true">
+    <div class="pad-left">
+      <button data-key="left"><svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg></button>
+      <button data-key="right"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+    <div class="pad-right">
+      <button data-key="down" class="small"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button data-key="jump" class="big"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+    </div>
+  </div>
+
+  <div id="fade"></div>
+
+  <script src="js/levels.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
